@@ -1,0 +1,20 @@
+/* The installed app: feels like an app, not a web page. */
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
+input{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+/* Blurring what is behind every panel is slow on a tablet and hardly shows. */
+@media(hover:none){.topbar,.panel,.modal,.host-name,.speech{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.app-box{margin:16px 0 4px;padding:14px;border-radius:18px;background:#8d6ac71f;text-align:left}
+.app-box b{display:block;font-size:17px;margin-bottom:4px}
+.app-box p{margin:4px 0 10px!important;font-size:15px!important}
+.app-box ol{margin:6px 0 10px;padding-left:22px;line-height:1.55;font-weight:700}
+.app-box button{min-height:44px;padding:8px 14px;border-radius:13px;font-weight:800;margin:2px 6px 2px 0;background:#583c9b;color:#fff}
+.app-box input{width:100%;min-height:44px;padding:8px 10px;border-radius:12px;border:2px solid #b9a1dd;font-size:16px;margin:0 0 8px;background:#fff;color:#38285b}
+.app-bar{height:12px;border-radius:9px;background:#8d6ac73d;overflow:hidden;margin:6px 0}
+.app-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c1a4ef,#ffce65);transition:width .3s}
+#getApp{display:block;margin:12px auto 0}
+#modal .dialog{max-height:calc(100svh - 40px);overflow:auto;-webkit-overflow-scrolling:touch}
+.app-sheet{position:fixed;inset:0;z-index:300;background:#1b1240b3;display:grid;place-items:center;padding:20px}
+.app-sheet .dialog{max-height:92vh;overflow:auto}
+.app-sheet .app-box{background:none;padding:0}

@@ -143,7 +143,7 @@ const Living=(()=>{
  let px=0,py=0,held=0;const lean=(el,x,y,a)=>{el.style.rotate=(-y).toFixed(3)+' '+x.toFixed(3)+' 0 '+(Math.hypot(x,y)*a).toFixed(2)+'deg'};
  addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;held=performance.now()},{passive:true});
  function sway(now){requestAnimationFrame(sway);if(document.hidden||screen!=='home'||!hasEntered||calm())return;
-  stage.querySelectorAll('.kingdom').forEach((k,i)=>{const r=k.getBoundingClientRect(),near=now-held<2500;let x=Math.sin(now/1500+i*1.1)*.4,y=Math.cos(now/1900+i*.9)*.3;if(near){const dx=(px-r.left-r.width/2)/r.width,dy=(py-r.top-r.height/2)/r.height;if(Math.abs(dx)<.6&&Math.abs(dy)<.6){x=dx*2;y=dy*2}}
+  const doors=[...stage.querySelectorAll('.kingdom')],spots=doors.map(k=>k.getBoundingClientRect());doors.forEach((k,i)=>{const r=spots[i],near=now-held<2500;let x=Math.sin(now/1500+i*1.1)*.4,y=Math.cos(now/1900+i*.9)*.3;if(near){const dx=(px-r.left-r.width/2)/r.width,dy=(py-r.top-r.height/2)/r.height;if(Math.abs(dx)<.6&&Math.abs(dy)<.6){x=dx*2;y=dy*2}}
    const ox=+k.dataset.lx||0,oy=+k.dataset.ly||0,nx=ox+(x-ox)*.09,ny=oy+(y-oy)*.09;k.dataset.lx=nx;k.dataset.ly=ny;lean(k,nx,ny,13);k.style.setProperty('--px',(nx*7).toFixed(1)+'px');k.style.setProperty('--py',(ny*5).toFixed(1)+'px')})}
  return {critter,gem,tiara,wand,podium,view,get alive(){return !dead&&views.length},get quality(){return quality}}
 })();
