@@ -109,13 +109,13 @@ const Living=(()=>{
   v.cam.aspect=w/h;v.frame?.(v,w/h);v.cam.updateProjectionMatrix();const s=gl.domElement;if(s.width<w||s.height<h)gl.setSize(Math.max(s.width,w),Math.max(s.height,h),false);
   gl.setViewport(0,0,w,h);gl.setScissor(0,0,w,h);gl.setScissorTest(true);
   for(const[c,side]of v.canvases){v.only?.(side);gl.clear();gl.render(v.scene,v.cam);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(s,0,s.height-h,w,h,0,0,w,h)}}
- function drop(v){v.scene.traverse(o=>{if(o.geometry&&o.geometry!==box)o.geometry.dispose();o.material?.dispose()})}
+ function drop(v){if(v.keep)return;v.scene.traverse(o=>{if(o.geometry&&o.geometry!==box)o.geometry.dispose();o.material?.dispose()})}
  function loop(now){
   const gone=views.filter(v=>!v.host.isConnected);if(gone.length){gone.forEach(drop);views=views.filter(v=>v.host.isConnected)}
   if(!views.length||dead){running=false;return}
   const dt=Math.min(.05,(now-last)/1000);if(now-last>30&&now-last<400)slow++;else slow=Math.max(0,slow-1);last=now;
   if(slow>24&&quality>.7){quality*=.75;slow=0}                                       // gentle on older tablets
-  if(!document.hidden&&!document.querySelector('.royal-film'))for(const v of views){v.t+=dt;v.tick(v,v.t);draw(v)}
+  if(!document.hidden&&!document.querySelector('.royal-film'))for(const v of views){v.t+=dt;if(v.skip?.())continue;v.tick(v,v.t);draw(v)}
   requestAnimationFrame(loop)}
 
  /* ---------- where it appears ---------- */
@@ -145,5 +145,5 @@ const Living=(()=>{
  function sway(now){requestAnimationFrame(sway);if(document.hidden||screen!=='home'||!hasEntered||calm())return;
   const doors=[...stage.querySelectorAll('.kingdom')],spots=doors.map(k=>k.getBoundingClientRect());doors.forEach((k,i)=>{const r=spots[i],near=now-held<2500;let x=Math.sin(now/1500+i*1.1)*.4,y=Math.cos(now/1900+i*.9)*.3;if(near){const dx=(px-r.left-r.width/2)/r.width,dy=(py-r.top-r.height/2)/r.height;if(Math.abs(dx)<.6&&Math.abs(dy)<.6){x=dx*2;y=dy*2}}
    const ox=+k.dataset.lx||0,oy=+k.dataset.ly||0,nx=ox+(x-ox)*.09,ny=oy+(y-oy)*.09;k.dataset.lx=nx;k.dataset.ly=ny;lean(k,nx,ny,13);k.style.setProperty('--px',(nx*7).toFixed(1)+'px');k.style.setProperty('--py',(ny*5).toFixed(1)+'px')})}
- return {critter,gem,tiara,wand,podium,view,metal,get alive(){return !dead&&views.length},get quality(){return quality}}
+ return {engine,critter,gem,tiara,wand,podium,view,metal,get alive(){return !dead&&views.length},get quality(){return quality}}
 })();

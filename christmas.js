@@ -2,7 +2,7 @@
 const Christmas=(()=>{
  const dir='assets/christmas/',pic=n=>dir+n;
  const w={key:'christmas',title:'Christmas Castle',full:"Santa's Christmas Castle",sub:'Christmas',icon:'🎄',jewel:'⭐',light:'#fff1ec',tile:'#d84c55',edge:'#a92737',dark:'#7b1526',accent:'#c8323f',deep:'#1d6b45',breath:'❄️',breathName:'Snowflake breath',
-  items:[['Santa Claus','🎅'],['Reindeer','🦌'],['Boy elf','🧝'],['Girl elf','🧝‍♀️'],['Santa cap','🎅'],['Snowman','⛄'],['Christmas tree','🎄'],['Present','🎁'],['Gingerbread','🍪'],['Candy cane','🍬']],affirm:worlds[0].affirm};
+  items:[['Santa','🎅'],['Reindeer','🦌'],['Boy elf','🧝'],['Girl elf','🧝‍♀️'],['Santa cap','🎅'],['Snowman','⛄'],['Tree','🎄'],['Present','🎁'],['Gingerbread','🍪'],['Candy cane','🍬']],affirm:worlds[0].affirm};
  const moves='sway hop hop rock rock sway sway hop wag rock'.split(' ');
  const lines={welcome:'Welcome to '+w.full+', little Jovie! Turn over two cards and find their match.',wise:'The best gift of all is a kind heart.',cape:"This is your royal Christmas cape. It's soft and warm, just like a great big hug."};
  for(const k in lines)voiceClips[lines[k]]=dir+k+'.mp3';
@@ -10,7 +10,7 @@ const Christmas=(()=>{
  const mine=()=>data.christmas&&typeof data.christmas==='object'?data.christmas:{};
  const mark=o=>{data.christmas={...mine(),...o};save()};
  const critter=i=>'<i class="critter-shadow go-'+moves[i]+'"></i><i class="critter xmas-critter go-'+moves[i]+'" style="background-position:'+(i%5)*25+'% '+(i>4?100:0)+'%"></i>';
- const face=i=>'<span class="face-art living" aria-hidden="true">'+critter(i)+'</span>';
+ const face=i=>'<span class="face-art living xmas-face" data-puppet="'+i+'" aria-hidden="true">'+critter(i)+'</span>';
  const snow=n=>'<div class="xmas-snow" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i style="--x:'+(i*61.8%100).toFixed(1)+'%;--s:'+(3+i*7%6)+'px;--d:'+(7+i*13%8)+'s;--w:-'+(i*3.7%14).toFixed(1)+'s;--o:'+(.45+i*3%5/10)+'"></i>').join('')+'</div>';
  const calm=()=>MagicFX.reduced();
 
@@ -40,9 +40,15 @@ const Christmas=(()=>{
  musicKind=()=>on&&!musicMoment?'christmas':keep.musicKind();
  const idle=princess.querySelector('.idle-pose'),cheer=princess.querySelector('.cheer-pose'),blue=[idle.src,cheer.src];
  theme=k=>{const now=k===w;if(now!==on){on=now;idle.src=now?pic('jovie.webp'):blue[0];cheer.src=now?pic('jovie-cheer.webp'):blue[1]}document.body.classList.toggle('xmas',now);const s=world.querySelector('.xmas-snow');if(now&&!s&&!calm())world.insertAdjacentHTML('beforeend',snow(22));else if(!now)s?.remove();keep.theme(k)};
- warmBoard=(k,n)=>{if(k!==w)return keep.warmBoard(k,n);warmImages(['star','hall','castle','sleigh','santa','jovie','jovie-cheer','doll'].map(x=>pic(x+(x==='hall'||x==='castle'?'.jpg':'.webp'))).concat('assets/chest.webp','assets/chest-closed.webp'));warmVoice([lines.wise,lines.cape,Gifts.lines.newGift,Gifts.lines.helpReady,Gifts.lines.nextPlayer]);if(!warmed.has(pic('show.mp3'))){const a=new Audio();a.preload='auto';a.src=pic('show.mp3');warmed.set(pic('show.mp3'),a)}};
+ warmBoard=(k,n)=>{if(k!==w)return keep.warmBoard(k,n);Puppets.load();warmImages(['star','hall','castle','sleigh','santa','jovie','jovie-cheer','doll'].map(x=>pic(x+(x==='hall'||x==='castle'?'.jpg':'.webp'))).concat(pic('back.jpg'),'assets/chest.webp','assets/chest-closed.webp'));warmVoice([lines.wise,lines.cape,Gifts.lines.newGift,Gifts.lines.helpReady,Gifts.lines.nextPlayer]);if(!warmed.has(pic('show.mp3'))){const a=new Audio();a.preload='auto';a.src=pic('show.mp3');warmed.set(pic('show.mp3'),a)}};
  /* At least four pairs, so Santa, a reindeer, the elves and the cap turn up. Harder levels stay as hard as she chose. */
- startGame=k=>{if(k!==w)return keep.startGame(k);const was=data.level;data.level=Math.max(8,was);try{keep.startGame(w)}finally{data.level=was}const e=stage.querySelector('.board-head .eyebrow');if(e)e.textContent='🎄 A special Christmas level'};
+ startGame=k=>{if(k!==w)return keep.startGame(k);const was=data.level;data.level=Math.max(8,was);try{keep.startGame(w)}finally{data.level=was}const e=stage.querySelector('.board-head .eyebrow');if(e)e.textContent='🎄 A special Christmas level';wake()};
+ /* a character wakes up when its card is turned over, and rests again when the card is hidden */
+ function wake(){
+  const grid=stage.querySelector('.card-grid');if(!grid)return;
+  const see=c=>{const f=c.querySelector('.xmas-face');if(!f)return;clearTimeout(c.nap);if(c.classList.contains('flipped')||c.classList.contains('matched'))Puppets.add(f,+f.dataset.puppet);else c.nap=setTimeout(()=>Puppets.take(f),700)};
+  new MutationObserver(l=>{for(const c of new Set(l.map(m=>m.target)))if(c.classList.contains('memory-card'))see(c)}).observe(grid,{subtree:true,attributes:true,attributeFilter:['class']})}
+ const pairShow=matchCinema;matchCinema=(k,v,s)=>{const ms=pairShow(k,v,s);if(k===w&&ms){Puppets.pause(true);setTimeout(()=>Puppets.pause(false),ms+100);document.querySelectorAll('.pair-cinema .xmas-face').forEach(f=>Puppets.add(f,v,{glad:true}))}return ms};
  finishRound=g=>{if(g.w!==w)return keep.finishRound(g);reward(g)};
 
  function reward(g){

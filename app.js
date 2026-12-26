@@ -27,7 +27,7 @@ const JovieApp=(()=>{
  async function fill(){
   if(!('serviceWorker'in navigator)||!('caches'in window))return;
   try{
-   await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});await navigator.serviceWorker.ready;
+   await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});await navigator.serviceWorker.ready;
    const notes=await caches.open(BOX),fresh=await fetch('files.json',{cache:'no-cache'}).then(r=>r.ok?r:null,()=>null);if(fresh)await notes.put('./files.json',fresh.clone());
    const from=fresh||await notes.match('./files.json');if(!from)throw 0;
    const list=await from.json(),cache=await caches.open('jovie-game'),root=new URL('./',location.href).href;
