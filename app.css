@@ -18,3 +18,6 @@ img{-webkit-user-drag:none}
 .app-sheet{position:fixed;inset:0;z-index:300;background:#1b1240b3;display:grid;place-items:center;padding:20px}
 .app-sheet .dialog{max-height:92vh;overflow:auto}
 .app-sheet .app-box{background:none;padding:0}
+
+.app-new{display:none;position:fixed;left:0;right:0;width:max-content;margin:0 auto;bottom:max(14px,env(safe-area-inset-bottom));z-index:290;min-height:52px;padding:10px 24px;border-radius:26px;border:2px solid #fff3c4;background:linear-gradient(#ffe08a,#e9b23c);color:#3b2410;font-weight:900;font-size:18px;box-shadow:0 6px 22px #0008}
+body.menu-reveal[data-screen=home] .app-new{display:block}

@@ -65,6 +65,17 @@ const JovieApp=(()=>{
  const get=document.getElementById('getApp');
  if(get&&!installed){get.hidden=false;if(!apple)get.textContent='📲 Get the app';get.onclick=sheet}
  if(installed){document.documentElement.classList.add('installed');for(const t of ['gesturestart','contextmenu'])document.addEventListener(t,e=>{if(!e.target.closest?.('input'))e.preventDefault()})}
+ /* ---- a new version: switch to it before she starts, or offer it on the kingdom map. Never in the middle of a game. ---- */
+ function updates(){
+  if(!('serviceWorker'in navigator))return;
+  const sw=navigator.serviceWorker,had=!!sw.controller;let ready=false,going=false;
+  const go=()=>{if(!going){going=true;location.reload()}},began=()=>typeof hasEntered!=='undefined'&&hasEntered||!document.getElementById('journey')?.hidden;
+  const resting=()=>typeof screen==='undefined'||screen==='home'&&!(typeof cutscenePlaying!=='undefined'&&cutscenePlaying);
+  sw.addEventListener('controllerchange',()=>{if(!had||ready)return;ready=true;if(!began())return go();
+   const b=document.createElement('button');b.className='app-new';b.textContent='✨ Something new! Tap to see it';b.onclick=go;document.body.append(b)});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ready&&resting())go()}else sw.getRegistration().then(r=>r?.update()).catch(()=>{})});
+ }
+ updates();
  addEventListener('load',carry);
  /* let her start playing first; the big films download after the page is ready */
  addEventListener('load',()=>setTimeout(fill,installed?1500:4000));

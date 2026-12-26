@@ -5,6 +5,7 @@ const BOX='jovie-game',ROOT=new URL('./',self.location.href).href,key=p=>ROOT+p+
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(BOX),have=new Set((await c.keys()).map(r=>r.url));
  for(let i=0;i<CORE.length;i+=6)await Promise.all(CORE.slice(i,i+6).filter(p=>!have.has(key(p))).map(async p=>{const r=await fetch(key(p),{cache:'no-cache'});if(r.status!==200)throw Error(p);await c.put(key(p),r)}));
+ await self.skipWaiting(); /* a new version takes over right away, not when every tab is closed */
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const c=await caches.open(BOX),good=new Set(Object.keys(FILES).map(key));
